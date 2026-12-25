@@ -26,7 +26,7 @@ case "${1:-start}" in
       "$bin/pg_ctl" -D "$data" -l "$root/.local/pg.log" -w start -o \
         "-p $port -c listen_addresses=127.0.0.1 -c unix_socket_directories='' -c shared_buffers=96MB -c max_connections=60" >/dev/null
     fi
-    for db in sentinel sentinel_test sentinel_eval; do
+    for db in sentinel sentinel_test sentinel_eval sentinel_e2e; do
       "$bin/psql" -h 127.0.0.1 -p "$port" -U sentinel -d postgres -tAc \
         "SELECT 1 FROM pg_database WHERE datname='$db'" | grep -q 1 ||
         "$bin/createdb" -h 127.0.0.1 -p "$port" -U sentinel "$db"
