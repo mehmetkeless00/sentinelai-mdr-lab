@@ -37,7 +37,7 @@ log record → normalise → detect → alert → correlate → incident → ana
 
 ## Start it
 
-**With Docker** (about 1 GB of free memory while running, more for the build):
+**With Docker** (the three containers use about 270 MB; the build needs more):
 
 ```bash
 make up        # then open http://localhost:3000

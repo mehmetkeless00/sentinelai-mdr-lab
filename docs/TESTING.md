@@ -44,6 +44,10 @@ inside log text do not change the result of the rule-based analysis.
 **Clean clone.** `make setup` and `make dev` were run in a fresh clone. The interface answered after
 21 seconds. The package caches were already filled, so a first installation takes longer.
 
+**Docker.** The Compose stack was built and started, and the main scenario ran in the browser against
+it. The incident was ready 1.4 seconds after the click. Memory use is in
+[DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Performance
 
 `make bench` loads 100,000 synthetic events. Raw numbers: [benchmark.json](benchmark.json).

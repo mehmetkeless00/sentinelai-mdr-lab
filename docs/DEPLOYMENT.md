@@ -28,7 +28,28 @@ make down    # stops it, data stays in the volume
 
 `docker compose down -v` also deletes the database volume.
 
-MEASURED_COMPOSE
+### Measured
+
+Checked on 25 December 2026 in a separate Colima machine with 2 GB of memory on an Apple M1. The
+stack started from empty volumes, the main scenario was run in the browser, and the data was still
+there after `down` and `up`.
+
+| Service | After start and use | During a 20,000 event upload | Limit |
+|---|---:|---:|---:|
+| `db` | 60 MB | 105 MB | 256 MB |
+| `api` | 158 MB | 182 MB | 384 MB |
+| `web` | 49 MB | 53 MB | 256 MB |
+
+Images: API 314 MB, web 289 MB, PostgreSQL 426 MB. A second start takes about 20 seconds. The first
+build took 17 minutes, mostly for downloads over a slow connection.
+
+`make up` uses the active Docker context. With a separate Colima machine:
+
+```bash
+colima start --profile sentinel --activate=false
+DOCKER_CONTEXT=colima-sentinel make up
+colima stop --profile sentinel
+```
 
 ## If this should run on a server
 
