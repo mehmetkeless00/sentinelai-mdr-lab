@@ -135,6 +135,7 @@ def create_app() -> FastAPI:
 
     for module in (auth, events, alerts, incidents, rules, mitre, intel, analysis, operations):
         app.include_router(module.router, prefix=PREFIX)
+    app.include_router(operations.internal)
     return app
 
 

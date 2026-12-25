@@ -120,13 +120,13 @@ def add_note(db: Session, alert_id: int, body: str, actor: str) -> AlertNote:
 def priority(alert: Alert, asset: Asset | None) -> dict:
     """Queue order. Severity (impact) and confidence (certainty) stay separate inputs."""
     level = SEVERITIES.index(alert.severity)
-    reasons = [f"severity {alert.severity}"]
+    reasons = [f"Severity {alert.severity}"]
     if asset and asset.criticality in {"high", "critical"}:
         level += 1
-        reasons.append(f"asset criticality {asset.criticality}")
+        reasons.append(f"Asset criticality {asset.criticality}")
     if alert.confidence < 50:
         level -= 1
-        reasons.append(f"low confidence ({alert.confidence})")
+        reasons.append(f"Low confidence ({alert.confidence})")
     label = "P1" if level >= 4 else "P2" if level == 3 else "P3" if level == 2 else "P4"
     return {"level": label, "reasons": reasons}
 

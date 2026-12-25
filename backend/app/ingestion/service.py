@@ -16,7 +16,7 @@ from app.config import get_settings
 from app.errors import InvalidInput, TooLarge
 from app.ingestion.enrich import enrich
 from app.ingestion.event import NormalizedEvent
-from app.ingestion.parsers import PARSERS
+from app.ingestion.parsers import PARSERS, summary
 from app.ingestion.readers import RawRecord
 from app.metrics import EVENTS_INGESTED, INGEST_SECONDS
 from app.models import Asset, IngestionBatch, IngestionError, PipelineJob, SecurityEvent
@@ -47,7 +47,9 @@ def normalize(source_type: str, raw: dict[str, Any]) -> NormalizedEvent:
     parser = PARSERS.get(source_type)
     if parser is None:
         raise ValueError(f"unknown source_type: {str(source_type)[:40]!r}")
-    return enrich(NormalizedEvent(source_type=source_type, **parser(raw)))
+    fields = parser(raw)
+    fields["message"] = fields["message"] or summary(fields)
+    return enrich(NormalizedEvent(source_type=source_type, **fields))
 
 
 def _unwrap(source_type: str, raw: dict[str, Any]) -> tuple[str, dict[str, Any]]:

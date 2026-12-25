@@ -96,9 +96,13 @@ def metrics_pipeline(_: Viewer, db: Db) -> dict:
     return pipeline_health(db)
 
 
-@router.get("/metrics/prometheus", tags=["metrics"])
-def metrics_prometheus(request: Request) -> Response:
-    """For a local scraper only. The UI proxy does not forward this path."""
+internal = APIRouter()
+
+
+@internal.get("/internal/metrics", include_in_schema=False)
+def metrics_prometheus() -> Response:
+    """For a scraper on the internal network. It has no login, so it lives outside /api: the UI
+    proxy forwards /api only and cannot be tricked into serving it."""
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 

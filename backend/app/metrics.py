@@ -1,4 +1,4 @@
-"""Prometheus metrics, exposed at /api/v1/metrics/prometheus."""
+"""Prometheus metrics, exposed at /internal/metrics."""
 
 from prometheus_client import Counter, Gauge, Histogram
 

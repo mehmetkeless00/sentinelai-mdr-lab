@@ -25,7 +25,7 @@ def simulate(scenario="multi-stage-intrusion", seed=11):
 
 def test_everything_needs_a_session(client_for):
     client = client_for()
-    public = {"/health", "/health/live", "/metrics/prometheus", "/auth/login", "/auth/logout",
+    public = {"/health", "/health/live", "/auth/login", "/auth/logout",
               "/openapi.json", "/docs"}
     checked = 0
     for path, methods in client.get(f"{V}/openapi.json").json()["paths"].items():

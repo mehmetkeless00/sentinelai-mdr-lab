@@ -177,7 +177,7 @@ def windows_security(raw: Raw) -> dict:
         "process_name": basename(data.get("NewProcessName") or data.get("ProcessName")),
         "parent_process": basename(data.get("ParentProcessName")),
         "command_line": text(data.get("CommandLine") or data.get("TaskContent")),
-        "message": text(raw.get("Message")) or f"Windows Security event {event_id}: {action}",
+        "message": text(raw.get("Message")),
         "attributes": attributes,
     }
 
@@ -221,7 +221,7 @@ def sysmon(raw: Raw) -> dict:
         "destination_port": number(data.get("DestinationPort")),
         "network_protocol": text(data.get("Protocol")),
         "domain": query.rstrip(".").lower() if query else None,
-        "message": text(raw.get("Message")) or f"Sysmon event {event_id}: {action}",
+        "message": text(raw.get("Message")),
         "attributes": attributes,
     }
 
@@ -243,8 +243,7 @@ def firewall(raw: Raw) -> dict:
         "bytes_out": number(first(raw, "bytes_out", "sent_bytes")),
         "hostname": short_host(first(raw, "src_host", "hostname")),
         "username": split_user(first(raw, "user"))[0],
-        "message": text(raw.get("message"))
-        or f"{'Allowed' if allowed else 'Blocked'} connection",
+        "message": text(raw.get("message")),
         "attributes": {"device": text(first(raw, "device"))},
     }
 
@@ -297,7 +296,7 @@ def identity(raw: Raw) -> dict:
         "severity": "informational" if ok else "low", "username": user,
         "source_ip": first(raw, "ip", "client_ip", "source_ip"),
         "hostname": short_host(first(raw, "device")),
-        "message": text(raw.get("message")) or f"Identity provider: {action}",
+        "message": text(raw.get("message")),
         "attributes": {"application": text(first(raw, "app")), "user_domain": domain,
                        "mfa": text(first(raw, "mfa")), "logon_kind": "cloud",
                        "target_user": split_user(first(raw, "target_user"))[0]},
@@ -322,7 +321,7 @@ def edr(raw: Raw) -> dict:
         "file_hash": (text(first(raw, "sha256")) or "").lower() or None,
         "destination_ip": first(raw, "dst_ip", "destination_ip"),
         "destination_port": number(first(raw, "dst_port", "destination_port")),
-        "message": text(raw.get("message")) or f"Endpoint sensor: {action}",
+        "message": text(raw.get("message")),
         "attributes": {"file_path": text(first(raw, "file_path")), "user_domain": domain},
     }
 
@@ -372,3 +371,46 @@ PARSERS: dict[str, Callable[[Raw], dict]] = {
     "firewall": firewall, "web_access": web_access, "dns": dns, "identity": identity,
     "edr": edr, "email": email, "proxy": proxy,
 }
+
+
+def summary(event: dict) -> str:
+    """One readable line for records that carry no message of their own."""
+    extra = event["attributes"]
+    action, process = event["event_action"], event.get("process_name") or "A process"
+    ok = event["event_outcome"] == "success"
+    peer = event.get("destination_ip") or "an unknown address"
+    if port := event.get("destination_port"):
+        peer = f"{peer}:{port}"
+    target = extra.get("target_user") or "an account"
+    kind = extra.get("logon_kind")
+    task = extra.get("task_name") or extra.get("service_name") or "unnamed"
+    parent = event.get("parent_process")
+    match action:
+        case "logon":
+            line = f"{'Successful' if ok else 'Failed'} logon" + (f" ({kind})" if kind else "")
+        case "process_start":
+            line = f"{process} started" + (f" by {parent}" if parent else "")
+        case "network_connection" if event.get("process_name"):
+            line = f"{process} connected to {peer}"
+        case "network_connection":
+            line = f"{'Allowed' if ok else 'Blocked'} connection to {peer}"
+        case "file_created" | "file_modified" | "file_renamed" | "file_deleted":
+            path = extra.get("file_path") or "a file"
+            line = f"{process} {action.removeprefix('file_')} {path}"
+        case "dns_query":
+            line = f"DNS query {event.get('domain') or ''}"
+        case "group_member_added":
+            line = f"{target} added to group {extra.get('group_name') or 'unknown'}"
+        case "user_created":
+            line = f"Account {target} created"
+        case "privileged_logon":
+            line = "Special privileges assigned to the logon"
+        case "log_cleared":
+            line = "Windows Security log cleared"
+        case "scheduled_task_created" | "service_installed":
+            line = f"{action.replace('_', ' ').capitalize()}: {task}"
+        case _:
+            line = action.replace("_", " ").capitalize() + ("" if ok else ", failed")
+    if code := extra.get("windows_event_id"):
+        line += f" [{code}]"
+    return line[:1000]
