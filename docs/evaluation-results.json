@@ -1,0 +1,747 @@
+{
+ "held_out": {
+  "rules": {
+   "SAI-001": {
+    "tp": 40,
+    "fp": 3,
+    "tn": 977,
+    "fn": 20,
+    "precision": 0.9302325581395349,
+    "recall": 0.6666666666666666,
+    "f1": 0.7766990291262136,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-002": {
+    "tp": 20,
+    "fp": 10,
+    "tn": 990,
+    "fn": 20,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285714,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-003": {
+    "tp": 20,
+    "fp": 14,
+    "tn": 986,
+    "fn": 20,
+    "precision": 0.5882352941176471,
+    "recall": 0.5,
+    "f1": 0.5405405405405406,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-004": {
+    "tp": 20,
+    "fp": 20,
+    "tn": 980,
+    "fn": 20,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-005": {
+    "tp": 20,
+    "fp": 10,
+    "tn": 990,
+    "fn": 20,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285714,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-006": {
+    "tp": 20,
+    "fp": 20,
+    "tn": 980,
+    "fn": 20,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-007": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 993,
+    "fn": 20,
+    "precision": 0.7407407407407407,
+    "recall": 0.5,
+    "f1": 0.5970149253731343,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-008": {
+    "tp": 20,
+    "fp": 0,
+    "tn": 1000,
+    "fn": 20,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-009": {
+    "tp": 20,
+    "fp": 10,
+    "tn": 990,
+    "fn": 20,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285714,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-010": {
+    "tp": 20,
+    "fp": 10,
+    "tn": 990,
+    "fn": 20,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285714,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-011": {
+    "tp": 20,
+    "fp": 11,
+    "tn": 989,
+    "fn": 20,
+    "precision": 0.6451612903225806,
+    "recall": 0.5,
+    "f1": 0.5633802816901409,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-012": {
+    "tp": 20,
+    "fp": 20,
+    "tn": 980,
+    "fn": 20,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-013": {
+    "tp": 20,
+    "fp": 11,
+    "tn": 989,
+    "fn": 20,
+    "precision": 0.6451612903225806,
+    "recall": 0.5,
+    "f1": 0.5633802816901409,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-014": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 993,
+    "fn": 20,
+    "precision": 0.7407407407407407,
+    "recall": 0.5,
+    "f1": 0.5970149253731343,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-015": {
+    "tp": 20,
+    "fp": 6,
+    "tn": 994,
+    "fn": 20,
+    "precision": 0.7692307692307693,
+    "recall": 0.5,
+    "f1": 0.6060606060606061,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-016": {
+    "tp": 20,
+    "fp": 10,
+    "tn": 990,
+    "fn": 20,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285714,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-017": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 993,
+    "fn": 20,
+    "precision": 0.7407407407407407,
+    "recall": 0.5,
+    "f1": 0.5970149253731343,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   }
+  },
+  "runs": 1040,
+  "benign_runs": 360,
+  "benign_runs_with_alert": 176,
+  "look_alikes": {
+   "service_with_old_password": {
+    "runs": 20,
+    "alerted": 3,
+    "SAI-001": 3
+   },
+   "office_after_password_change": {
+    "runs": 20,
+    "alerted": 10,
+    "SAI-002": 10
+   },
+   "forgetful_user": {
+    "runs": 20,
+    "alerted": 14,
+    "SAI-003": 14
+   },
+   "business_trip": {
+    "runs": 20,
+    "alerted": 20,
+    "SAI-004": 20
+   },
+   "administrator_scripts": {
+    "runs": 20,
+    "alerted": 10,
+    "SAI-005": 10
+   },
+   "administrator_new_server": {
+    "runs": 20,
+    "alerted": 20,
+    "SAI-006": 20
+   },
+   "software_installs_task": {
+    "runs": 20,
+    "alerted": 7,
+    "SAI-007": 7
+   },
+   "monitoring_agent": {
+    "runs": 20,
+    "alerted": 0
+   },
+   "hashed_cdn_names": {
+    "runs": 20,
+    "alerted": 10,
+    "SAI-009": 10
+   },
+   "photo_export": {
+    "runs": 20,
+    "alerted": 10,
+    "SAI-010": 10
+   },
+   "patch_round": {
+    "runs": 20,
+    "alerted": 11,
+    "SAI-011": 11
+   },
+   "new_employee": {
+    "runs": 20,
+    "alerted": 20,
+    "SAI-012": 20
+   },
+   "video_upload": {
+    "runs": 20,
+    "alerted": 11,
+    "SAI-013": 11
+   },
+   "office_add_in": {
+    "runs": 20,
+    "alerted": 7,
+    "SAI-014": 7
+   },
+   "crawler_with_dead_links": {
+    "runs": 20,
+    "alerted": 6,
+    "SAI-015": 6
+   },
+   "server_retired": {
+    "runs": 20,
+    "alerted": 10,
+    "SAI-016": 10
+   },
+   "newsletter_click": {
+    "runs": 20,
+    "alerted": 7,
+    "SAI-017": 7
+   },
+   "ordinary_day": {
+    "runs": 20,
+    "alerted": 0
+   }
+  },
+  "micro": {
+   "tp": 360,
+   "fp": 176,
+   "tn": 16804,
+   "fn": 340,
+   "precision": 0.6716417910447762,
+   "recall": 0.5142857142857142,
+   "f1": 0.5825242718446602
+  }
+ },
+ "development": {
+  "rules": {
+   "SAI-001": {
+    "tp": 20,
+    "fp": 3,
+    "tn": 487,
+    "fn": 10,
+    "precision": 0.8695652173913043,
+    "recall": 0.6666666666666666,
+    "f1": 0.7547169811320755,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-002": {
+    "tp": 10,
+    "fp": 6,
+    "tn": 494,
+    "fn": 10,
+    "precision": 0.625,
+    "recall": 0.5,
+    "f1": 0.5555555555555556,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-003": {
+    "tp": 10,
+    "fp": 3,
+    "tn": 497,
+    "fn": 10,
+    "precision": 0.7692307692307693,
+    "recall": 0.5,
+    "f1": 0.6060606060606061,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-004": {
+    "tp": 10,
+    "fp": 10,
+    "tn": 490,
+    "fn": 10,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-005": {
+    "tp": 10,
+    "fp": 7,
+    "tn": 493,
+    "fn": 10,
+    "precision": 0.5882352941176471,
+    "recall": 0.5,
+    "f1": 0.5405405405405406,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-006": {
+    "tp": 10,
+    "fp": 10,
+    "tn": 490,
+    "fn": 10,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-007": {
+    "tp": 10,
+    "fp": 2,
+    "tn": 498,
+    "fn": 10,
+    "precision": 0.8333333333333334,
+    "recall": 0.5,
+    "f1": 0.625,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-008": {
+    "tp": 10,
+    "fp": 0,
+    "tn": 500,
+    "fn": 10,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-009": {
+    "tp": 10,
+    "fp": 2,
+    "tn": 498,
+    "fn": 10,
+    "precision": 0.8333333333333334,
+    "recall": 0.5,
+    "f1": 0.625,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-010": {
+    "tp": 10,
+    "fp": 3,
+    "tn": 497,
+    "fn": 10,
+    "precision": 0.7692307692307693,
+    "recall": 0.5,
+    "f1": 0.6060606060606061,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-011": {
+    "tp": 10,
+    "fp": 4,
+    "tn": 496,
+    "fn": 10,
+    "precision": 0.7142857142857143,
+    "recall": 0.5,
+    "f1": 0.5882352941176471,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-012": {
+    "tp": 10,
+    "fp": 10,
+    "tn": 490,
+    "fn": 10,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-013": {
+    "tp": 10,
+    "fp": 4,
+    "tn": 496,
+    "fn": 10,
+    "precision": 0.7142857142857143,
+    "recall": 0.5,
+    "f1": 0.5882352941176471,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-014": {
+    "tp": 10,
+    "fp": 4,
+    "tn": 496,
+    "fn": 10,
+    "precision": 0.7142857142857143,
+    "recall": 0.5,
+    "f1": 0.5882352941176471,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-015": {
+    "tp": 10,
+    "fp": 3,
+    "tn": 497,
+    "fn": 10,
+    "precision": 0.7692307692307693,
+    "recall": 0.5,
+    "f1": 0.6060606060606061,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-016": {
+    "tp": 10,
+    "fp": 7,
+    "tn": 493,
+    "fn": 10,
+    "precision": 0.5882352941176471,
+    "recall": 0.5,
+    "f1": 0.5405405405405406,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   },
+   "SAI-017": {
+    "tp": 10,
+    "fp": 2,
+    "tn": 498,
+    "fn": 10,
+    "precision": 0.8333333333333334,
+    "recall": 0.5,
+    "f1": 0.625,
+    "typical_recall": 1.0,
+    "evasive_recall": 0.0
+   }
+  },
+  "runs": 520,
+  "benign_runs": 180,
+  "benign_runs_with_alert": 80,
+  "look_alikes": {
+   "service_with_old_password": {
+    "runs": 10,
+    "alerted": 3,
+    "SAI-001": 3
+   },
+   "office_after_password_change": {
+    "runs": 10,
+    "alerted": 6,
+    "SAI-002": 6
+   },
+   "forgetful_user": {
+    "runs": 10,
+    "alerted": 3,
+    "SAI-003": 3
+   },
+   "business_trip": {
+    "runs": 10,
+    "alerted": 10,
+    "SAI-004": 10
+   },
+   "administrator_scripts": {
+    "runs": 10,
+    "alerted": 7,
+    "SAI-005": 7
+   },
+   "administrator_new_server": {
+    "runs": 10,
+    "alerted": 10,
+    "SAI-006": 10
+   },
+   "software_installs_task": {
+    "runs": 10,
+    "alerted": 2,
+    "SAI-007": 2
+   },
+   "monitoring_agent": {
+    "runs": 10,
+    "alerted": 0
+   },
+   "hashed_cdn_names": {
+    "runs": 10,
+    "alerted": 2,
+    "SAI-009": 2
+   },
+   "photo_export": {
+    "runs": 10,
+    "alerted": 3,
+    "SAI-010": 3
+   },
+   "patch_round": {
+    "runs": 10,
+    "alerted": 4,
+    "SAI-011": 4
+   },
+   "new_employee": {
+    "runs": 10,
+    "alerted": 10,
+    "SAI-012": 10
+   },
+   "video_upload": {
+    "runs": 10,
+    "alerted": 4,
+    "SAI-013": 4
+   },
+   "office_add_in": {
+    "runs": 10,
+    "alerted": 4,
+    "SAI-014": 4
+   },
+   "crawler_with_dead_links": {
+    "runs": 10,
+    "alerted": 3,
+    "SAI-015": 3
+   },
+   "server_retired": {
+    "runs": 10,
+    "alerted": 7,
+    "SAI-016": 7
+   },
+   "newsletter_click": {
+    "runs": 10,
+    "alerted": 2,
+    "SAI-017": 2
+   },
+   "ordinary_day": {
+    "runs": 10,
+    "alerted": 0
+   }
+  },
+  "micro": {
+   "tp": 180,
+   "fp": 80,
+   "tn": 8410,
+   "fn": 170,
+   "precision": 0.6923076923076923,
+   "recall": 0.5142857142857142,
+   "f1": 0.5901639344262295
+  }
+ },
+ "correlation": {
+  "tp": 437,
+  "fp": 6,
+  "fn": 0,
+  "tn": 1305
+ },
+ "correlation_runs": [
+  {
+   "seed": 2001,
+   "tp": 19,
+   "tn": 47
+  },
+  {
+   "seed": 2002,
+   "tn": 47,
+   "tp": 19
+  },
+  {
+   "seed": 2003,
+   "tp": 19,
+   "tn": 47
+  },
+  {
+   "seed": 2004,
+   "tp": 19,
+   "tn": 47
+  },
+  {
+   "seed": 2005,
+   "tp": 18,
+   "tn": 37
+  },
+  {
+   "seed": 2006,
+   "tp": 19,
+   "tn": 47
+  },
+  {
+   "seed": 2007,
+   "tp": 21,
+   "tn": 57
+  },
+  {
+   "seed": 2008,
+   "tp": 22,
+   "tn": 69
+  },
+  {
+   "seed": 2009,
+   "tp": 7,
+   "tn": 29
+  },
+  {
+   "seed": 2010,
+   "tp": 6,
+   "tn": 22
+  },
+  {
+   "seed": 2011,
+   "tp": 7,
+   "tn": 29
+  },
+  {
+   "seed": 2012,
+   "tp": 24,
+   "tn": 81
+  },
+  {
+   "seed": 2013,
+   "tp": 21,
+   "tn": 57
+  },
+  {
+   "seed": 2014,
+   "tp": 10,
+   "tn": 45
+  },
+  {
+   "seed": 2015,
+   "tn": 37,
+   "tp": 18
+  },
+  {
+   "seed": 2016,
+   "tn": 29,
+   "tp": 7
+  },
+  {
+   "seed": 2017,
+   "tp": 10,
+   "tn": 45
+  },
+  {
+   "seed": 2018,
+   "tp": 22,
+   "tn": 69
+  },
+  {
+   "seed": 2019,
+   "tn": 22,
+   "tp": 6
+  },
+  {
+   "seed": 2020,
+   "tp": 7,
+   "tn": 29
+  },
+  {
+   "seed": 2021,
+   "tn": 29,
+   "tp": 7
+  },
+  {
+   "seed": 2022,
+   "tp": 7,
+   "tn": 29
+  },
+  {
+   "seed": 2023,
+   "tp": 4,
+   "tn": 17
+  },
+  {
+   "seed": 2024,
+   "tp": 10,
+   "tn": 45
+  },
+  {
+   "seed": 2025,
+   "tp": 22,
+   "tn": 69
+  },
+  {
+   "seed": 2026,
+   "tp": 19,
+   "tn": 47
+  },
+  {
+   "seed": 2027,
+   "tp": 19,
+   "tn": 41,
+   "fp": 6
+  },
+  {
+   "seed": 2028,
+   "tp": 21,
+   "tn": 57
+  },
+  {
+   "seed": 2029,
+   "tn": 22,
+   "tp": 6
+  },
+  {
+   "seed": 2030,
+   "tp": 21,
+   "tn": 57
+  }
+ ]
+}

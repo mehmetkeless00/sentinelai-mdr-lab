@@ -1,0 +1,48 @@
+{
+  "machine": "arm64, 8 CPUs, Darwin",
+  "first_10000_events": {
+    "store_seconds": 1.97,
+    "detect_seconds": 0.63
+  },
+  "last_10000_events": {
+    "store_seconds": 1.94,
+    "detect_seconds": 0.61
+  },
+  "events": 100000,
+  "alerts": 57,
+  "events_table_mb": 123,
+  "latency": {
+    "events, first page": {
+      "median_ms": 5.1,
+      "p95_ms": 32.2
+    },
+    "events, host and time range": {
+      "median_ms": 4.3,
+      "p95_ms": 10.1
+    },
+    "events, source and severity": {
+      "median_ms": 22.5,
+      "p95_ms": 25.6
+    },
+    "events, text search": {
+      "median_ms": 99.4,
+      "p95_ms": 150.3
+    },
+    "events, rare text": {
+      "median_ms": 346.8,
+      "p95_ms": 352.1
+    },
+    "events, address": {
+      "median_ms": 41.4,
+      "p95_ms": 50.1
+    },
+    "alerts, filtered": {
+      "median_ms": 4.4,
+      "p95_ms": 14.7
+    },
+    "overview, 7 days": {
+      "median_ms": 7.7,
+      "p95_ms": 43.1
+    }
+  }
+}
