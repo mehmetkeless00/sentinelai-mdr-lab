@@ -63,7 +63,7 @@ def _with_model(db: Session, package: evidence.EvidencePackage, provider: llm.Ll
     issues: list[str]
     output: dict = {}
     try:
-        text = provider.complete(llm.SYSTEM, prompt, llm.analysis_schema())
+        text = provider.complete(llm.SYSTEM, prompt, llm.analysis_schema(package))
         analysis = Analysis.model_validate_json(text)
         issues = validation.problems(analysis, package, prompt)
         if not issues:

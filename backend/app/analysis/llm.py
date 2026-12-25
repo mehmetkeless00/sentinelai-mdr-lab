@@ -112,5 +112,24 @@ def build_prompt(package: EvidencePackage) -> str:
     ])
 
 
-def analysis_schema() -> dict:
-    return Analysis.model_json_schema()
+REQUIRED = {"observed_facts": 2, "hypotheses": 1, "investigation_steps": 2,
+            "false_positive_considerations": 1, "missing_evidence": 1, "limitations": 1}
+
+
+def analysis_schema(package: EvidencePackage) -> dict:
+    """The answer format for constrained decoding. Lists that small models like to skip are
+    required, and references can only name evidence and techniques that exist. A valid reference
+    can still be the wrong one, so the output stays labelled and a person decides."""
+    schema = Analysis.model_json_schema()
+    fields, parts = schema["properties"], schema["$defs"]
+    for name, least in REQUIRED.items():
+        fields[name] |= {"minItems": least, "maxItems": 6}
+    parts["Statement"]["properties"]["evidence"] |= {
+        "minItems": 1, "maxItems": 5, "items": {"type": "string", "enum": list(package.refs)}}
+    parts["Statement"]["required"] = ["text", "evidence"]
+    if package.techniques:
+        parts["TechniqueRef"]["properties"]["id"] = {
+            "type": "string", "enum": sorted({t["id"] for t in package.techniques})}
+    schema["required"] = ["summary", "executive_summary", "severity_assessment",
+                          "confidence_assessment", "mitre_techniques", *REQUIRED]
+    return schema
