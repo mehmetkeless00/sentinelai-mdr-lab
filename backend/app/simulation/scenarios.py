@@ -160,7 +160,8 @@ SCENARIOS: dict[str, Scenario] = {s.id: s for s in [
              "Long random DNS names under one domain, then a large upload to an address listed in "
              "the local indicator database.", ("SAI-009", "SAI-013"), True,
              "Two alerts on one host, joined because tactics advance from command and control to "
-             "exfiltration, plus an indicator match.", "True positive. Escalate.", suspicious_network),
+             "exfiltration, plus an indicator match.", "True positive. Escalate.",
+             suspicious_network),
     Scenario("brute-force", "Brute force detection", "Authentication",
              "Dozens of failed SSH logons against one account from one external address, without "
              "success.", ("SAI-001",), False,

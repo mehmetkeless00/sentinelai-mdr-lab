@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     demo_analyst_password: str | None = None
     demo_viewer_password: str | None = None
 
+    # Optional token for log shippers (POST /events/ingest only).
+    ingest_token: str | None = Field(default=None, min_length=24)
+
     max_upload_bytes: int = 10 * 1024 * 1024
     max_batch_events: int = 20_000
     login_rate_per_minute: int = 10

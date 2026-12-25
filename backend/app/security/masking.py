@@ -1,6 +1,8 @@
 """Mask secrets in text before it is stored in logs or shown to a language model."""
 
 import re
+from collections.abc import MutableMapping
+from typing import Any
 
 _PATTERNS = [
     re.compile(r"(?i)\b(password|passwd|pwd|token|secret|api[_-]?key)(\s*[=:]\s*)([^\s&;\"']+)"),
@@ -14,7 +16,9 @@ def mask_secrets(text: str) -> str:
     return text
 
 
-def mask_processor(_logger, _name, event: dict) -> dict:
+def mask_processor(
+    _logger: Any, _name: str, event: MutableMapping[str, Any]
+) -> MutableMapping[str, Any]:
     """structlog processor: mask string values in every log line."""
     for key, value in event.items():
         if key.lower() in {"password", "token", "cookie", "authorization"}:

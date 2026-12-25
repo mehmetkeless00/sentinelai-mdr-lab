@@ -36,7 +36,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM"]
-ignore = ["B008"]
+ignore = ["B008", "C416"]  # C416: dict(Result) loses the row types
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]

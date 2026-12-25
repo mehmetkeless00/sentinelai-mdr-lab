@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from datetime import datetime
 from functools import lru_cache
+from urllib.parse import unquote_plus
 from zoneinfo import ZoneInfo
 
 from app.config import get_settings
@@ -20,9 +21,9 @@ _DOWNLOAD = re.compile(
 )
 _WRITABLE = re.compile(r"(?i)\\(?:temp|appdata|public|programdata|downloads)\\|/tmp/|/dev/shm/")
 _WEB_ATTACKS = {
-    "sql_injection": re.compile(r"(?i)(?:'|%27)\s*(?:or|and)\s|union(?:\s|\+|%20)+select"),
-    "path_traversal": re.compile(r"(?i)\.\./|%2e%2e(?:/|%2f)"),
-    "xss": re.compile(r"(?i)<script|%3cscript|onerror\s*="),
+    "sql_injection": re.compile(r"(?i)'\s*(?:or|and)\s|union\s+(?:all\s+)?select\b"),
+    "path_traversal": re.compile(r"\.\.[/\\]"),
+    "xss": re.compile(r"(?i)<script|\bonerror\s*="),
 }
 _PRIVILEGED_GROUPS = {"domain admins", "enterprise admins", "administrators", "schema admins",
                       "account operators", "backup operators"}
@@ -33,6 +34,12 @@ def entropy(value: str) -> float:
         return 0.0
     total = len(value)
     return -sum(n / total * math.log2(n / total) for n in Counter(value).values())
+
+
+def decode_url(url: str) -> str:
+    """Undo percent encoding before matching. Twice, because %2527 hides a quote behind a
+    second layer; more rounds would only cost time."""
+    return unquote_plus(unquote_plus(url))
 
 
 def registered_domain(domain: str) -> str:
@@ -77,7 +84,8 @@ def enrich(event: NormalizedEvent) -> NormalizedEvent:
         extra |= {"registered_domain": base, "dns_label_length": len(longest),
                   "dns_entropy": round(entropy(longest), 2)}
     if event.event_action == "http_request" and event.url:
-        hit = next((name for name, rx in _WEB_ATTACKS.items() if rx.search(event.url)), None)
+        path = decode_url(event.url)
+        hit = next((name for name, rx in _WEB_ATTACKS.items() if rx.search(path)), None)
         if hit:
             extra["web_attack_pattern"] = hit
     if group := event.attributes.get("group_name"):

@@ -35,7 +35,7 @@ def session_scope() -> Iterator[Session]:
 
 
 def get_db() -> Iterator[Session]:
-    """FastAPI dependency. Routes commit explicitly through the service layer's caller:
+    """FastAPI dependency, one transaction per request:
     the transaction commits when the route returns normally and rolls back otherwise."""
     with get_sessionmaker()() as session:
         try:
