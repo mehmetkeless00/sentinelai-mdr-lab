@@ -1,6 +1,6 @@
 # Security
 
-This is an educational project. It was reviewed by its author and tested by the automated checks
+This is an educational project. It was checked during development and by the automated checks
 below. It has **not** had an independent audit or a penetration test. Do not send real logs to it.
 
 ## Controls

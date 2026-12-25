@@ -230,7 +230,7 @@ def report(held: dict, dev: dict, mixed: dict, names: dict[str, str], seconds: f
         "",
         "## Limits of these numbers",
         "",
-        "**This is synthetic data, written by the same person as the rules.** It shows how the "
+        "**This is synthetic data, written together with the rules.** It shows how the "
         "rules behave on known patterns. It does not predict accuracy in a real network. "
         "Precision also depends on the mix of cases: attacks are far more common here than in "
         "real logs, so real precision would be lower. True negatives are easy to collect in such "

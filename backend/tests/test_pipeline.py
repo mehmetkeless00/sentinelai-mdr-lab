@@ -1,6 +1,7 @@
 """Detection to incident on a real database."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pytest
@@ -84,6 +85,19 @@ def test_evidence_split_across_batches_and_out_of_order(db):
     assert alerts(db) == []
     feed(records[:5])  # the earlier half arrives later
     assert [a.event_count for a in alerts(db)] == [10]
+
+
+def test_parallel_workers_do_every_job_once_and_make_one_alert(db):
+    records = failures(48)
+    for start in range(0, 48, 4):  # twelve small batches about the same account
+        with session_scope() as s:
+            ingest(s, "mixed", records_from_list(records[start:start + 4]), input_format="test",
+                   submitted_by="t")
+    with ThreadPoolExecutor(4) as pool:
+        counts = list(pool.map(lambda _: worker.drain(), range(4)))
+    assert sum(counts) == 12
+    assert set(db.execute(select(PipelineJob.state, PipelineJob.attempts))) == {("done", 1)}
+    assert [a.event_count for a in alerts(db)] == [48]
 
 
 def test_resolved_alert_is_not_reopened_by_its_own_evidence(db):
