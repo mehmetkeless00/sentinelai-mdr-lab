@@ -2,10 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_ROOT / "data"
 
     # Browser origins allowed to send state-changing requests. The UI proxies /api, so
-    # this is the UI's own origin.
-    allowed_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    # this is the UI's own origin. Comma separated in the environment.
+    allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     cookie_secure: bool = True
     session_hours: int = Field(default=8, ge=1, le=72)
 
@@ -55,9 +55,18 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
-    @property
-    def is_demo(self) -> bool:
-        return self.env == "demo"
+    @field_validator("allowed_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [v.strip().rstrip("/") for v in value.split(",") if v.strip()]
+        return value
+
+    @field_validator("ingest_token", "demo_admin_password", "demo_analyst_password",
+                     "demo_viewer_password", mode="before")
+    @classmethod
+    def _empty_is_unset(cls, value: object) -> object:
+        return None if value == "" else value
 
     @model_validator(mode="after")
     def _production_is_strict(self) -> "Settings":
