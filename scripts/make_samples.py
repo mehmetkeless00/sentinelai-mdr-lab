@@ -4,7 +4,7 @@ import csv
 import json
 import sys
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +44,17 @@ for source, records in sources.items():
             writer.writerows(records[:200])
     else:
         ndjson(OUT / f"{source}.ndjson", records[:200])
+# No scenario writes EDR records, so this file shows a mass file change (rule SAI-010).
+start = END - timedelta(minutes=5)
+ndjson(OUT / "edr.ndjson", [
+    {"timestamp": start.isoformat(), "event_type": "process_start", "hostname": "ws-021",
+     "user": "CORP\\m.keller", "process": "sync-helper.exe", "parent": "explorer.exe",
+     "command_line": "sync-helper.exe --all"},
+    *({"timestamp": (start + timedelta(seconds=1 + i)).isoformat(),
+       "event_type": "file_modified", "hostname": "ws-021", "user": "CORP\\m.keller",
+       "process": "sync-helper.exe", "file_path": f"C:\\Shares\\Finance\\report-{i:03}.xlsx"}
+      for i in range(120)),
+])
 ndjson(OUT / "mixed_intrusion.ndjson", build("multi-stage-intrusion", 600))
 bad = [json.dumps(sources["dns"][0]), "{not json", json.dumps({"query": "no-time.example"}),
        json.dumps(["a", "list"]), json.dumps(sources["dns"][0])]

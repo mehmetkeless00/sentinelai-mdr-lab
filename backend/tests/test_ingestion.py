@@ -184,7 +184,8 @@ def test_whole_file_errors():
 
 
 SAMPLES = {
-    "dns.ndjson": "dns", "email.ndjson": "email", "firewall.csv": "firewall",
+    "dns.ndjson": "dns", "edr.ndjson": "edr", "email.ndjson": "email",
+    "firewall.csv": "firewall",
     "identity.ndjson": "identity", "linux_auth.log": "linux_auth", "proxy.ndjson": "proxy",
     "sysmon.ndjson": "sysmon", "web_access.ndjson": "web_access",
     "windows_security.ndjson": "windows_security", "mixed_intrusion.ndjson": "mixed",
