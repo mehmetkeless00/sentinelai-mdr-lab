@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -55,6 +56,10 @@ def load_rule_files(directory: Path | None = None) -> list[tuple[RuleDefinition,
         text = path.read_text()
         try:
             rule = parse_rule(text)
+        except ValidationError as exc:
+            details = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'rule'}: {e['msg']}"
+                                for e in exc.errors())
+            raise ValueError(f"{path.name}: {details}") from exc
         except (ValueError, yaml.YAMLError) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc
         loaded.append((rule, hashlib.sha256(text.encode()).hexdigest()))

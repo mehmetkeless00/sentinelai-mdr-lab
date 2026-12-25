@@ -3,6 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
+from app.config import REPO_ROOT
 from app.detection.engine import check, evaluate
 from app.detection.loader import attack_problems, load_rule_files
 from app.detection.schema import Condition, RuleDefinition
@@ -169,3 +170,10 @@ def test_shipped_rules_are_valid_and_use_current_attack_ids():
 def test_wrong_attack_mappings_are_found(tactic, technique, text):
     problems = attack_problems(rule(mitre=[{"tactic": tactic, "technique": technique}]))
     assert text in problems[0]
+
+
+def test_a_faulty_rule_file_is_reported_with_file_and_field(tmp_path):
+    good = (REPO_ROOT / "backend/rules/sai-002-password-spraying.yaml").read_text()
+    (tmp_path / "mine.yaml").write_text(good.replace("value_field:", "count_field:"))
+    with pytest.raises(ValueError, match="mine.yaml: count_field: Extra inputs"):
+        load_rule_files(tmp_path)

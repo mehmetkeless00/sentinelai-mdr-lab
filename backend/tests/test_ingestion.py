@@ -61,6 +61,13 @@ def test_administrative_events_name_the_acting_account():
     assert e.attributes["privileged_group"] is True
 
 
+def test_account_lockout_names_the_locked_account():
+    e = normalize("windows_security", {
+        "TimeCreated": T, "EventID": 4740, "Computer": "dc",
+        "EventData": {"SubjectUserName": "DC$", "TargetUserName": "alice"}})
+    assert (e.event_action, e.username, e.hostname) == ("account_locked", "alice", "dc")
+
+
 def test_unknown_windows_event_is_kept():
     e = normalize("windows_security", {"TimeCreated": T, "EventID": 5156, "Computer": "x"})
     assert e.event_action == "windows_5156"

@@ -4,6 +4,7 @@ const config: NextConfig = {
   output: "standalone",
   turbopack: { root: import.meta.dirname },
   poweredByHeader: false,
+  agentRules: false, // `next dev` would otherwise write an AGENTS.md into the repository
   // The UI uses no remote or optimised images; this removes an attack surface.
   images: { unoptimized: true },
   // Uploads pass through src/proxy.ts. The API enforces its own 10 MB file limit; this leaves

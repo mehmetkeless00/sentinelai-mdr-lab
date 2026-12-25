@@ -102,7 +102,10 @@ def main() -> None:
     elif args.command == "seed":
         seed()
     elif args.command == "check-rules":
-        print(f"{len(load_rule_files())} rules are valid")
+        try:
+            print(f"{len(load_rule_files())} rules are valid")
+        except ValueError as exc:
+            sys.exit(f"Invalid rule: {exc}")
     elif args.command == "embed":
         with session_scope() as db:
             print("Embedded chunks:", embed_missing(db))
