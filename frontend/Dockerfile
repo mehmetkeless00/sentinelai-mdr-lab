@@ -8,6 +8,8 @@ COPY . .
 RUN pnpm build
 
 FROM node:22-alpine
+# Fixes that are newer than the base image.
+RUN apk upgrade --no-cache
 # The server needs only node. Removing the package managers removes their vulnerabilities too.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000

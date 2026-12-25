@@ -40,12 +40,17 @@ below. It has **not** had an independent audit or a penetration test. Do not sen
 | pip-audit | No known vulnerabilities |
 | pnpm audit | No known vulnerabilities |
 | ruff with security rules, mypy | Pass |
-| Trivy on images and configuration | Runs in CI; not run locally |
+| Trivy, Dockerfiles | No high or critical findings |
+| Trivy, web image | One high finding in BusyBox (CVE-2026-124747), fixed by updating the packages; none left |
+| Trivy, API image | No finding with an available fix. 89 high or critical entries (33 different CVEs) in Debian system packages have no fix yet |
 
 CI is written but has not run on GitHub yet, because the repository was not pushed.
 
 ## Known limits
 
+- The API image contains the unfixed Debian findings listed above, mostly in Kerberos and SQLite
+  libraries. Whether the application can reach the affected code was not analysed. A smaller base
+  image would remove many of them.
 - **Rate limits are kept in memory**, per process. Several API processes would each count alone.
 - Limits per account let someone slow down sign-in for a known user by failing on purpose.
 - There is no multi-factor sign-in, password reset or single sign-on.
