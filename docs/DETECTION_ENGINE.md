@@ -82,5 +82,5 @@ misses.
 
 ## SPL
 
-Each rule shows a similar Splunk search for learning. These searches were written by hand and were
+Each rule shows a similar Splunk search for learning. These searches were
 **not executed in Splunk**. Field names depend on the installed add-ons.

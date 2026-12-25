@@ -81,7 +81,7 @@ function Detail({ rule }: { rule: RuleDetail }) {
   return (
     <>
       <PageHeader back={{ href: "/rules", label: "Detection rules" }} title={rule.name} description={<span className="flex flex-wrap items-center gap-x-4 gap-y-1.5"><span>{rule.rule_id}, version {rule.version}</span><SeverityBadge value={rule.severity} /><Tag value={rule.enabled ? "enabled" : "disabled"} /></span>}
-        action={<LinkButton href={`/alerts?rule_id=${rule.rule_id}`}>{rule.alert_count} alerts</LinkButton>} />
+        action={<LinkButton href={`/alerts?rule_id=${rule.rule_id}`}>{rule.alert_count} {rule.alert_count === 1 ? "alert" : "alerts"}</LinkButton>} />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4">
           <Panel title="Logic">
@@ -93,7 +93,7 @@ function Detail({ rule }: { rule: RuleDetail }) {
             </div>
           </Panel>
           <Panel title="Tuning" note="Test on stored events before saving. Backtests write nothing."><Tuning key={rule.version} rule={rule} /></Panel>
-          <Panel title="Similar search in Splunk SPL" note="Hand-written for comparison. It was not executed in Splunk, and field names depend on your add-ons."><pre className="mono overflow-x-auto rounded-md bg-page p-3">{d.spl.trim()}</pre></Panel>
+          <Panel title="Similar search in Splunk SPL" note="For comparison. It was not executed in Splunk, and field names depend on your add-ons."><pre className="mono overflow-x-auto rounded-md bg-page p-3">{d.spl.trim()}</pre></Panel>
           <Panel title="Version history" bodyClass="p-0"><Table label="Rule versions"><thead><tr><Th>Version</Th><Th>Changed by</Th><Th>Reason</Th><Th>Time (UTC)</Th></tr></thead><tbody>{rule.versions.map((v) => <tr key={v.version}><Td className="tnum">{v.version}</Td><Td>{v.changed_by}</Td><Td>{v.change_note}</Td><Td className="whitespace-nowrap tnum">{utc(v.created_at)}</Td></tr>)}</tbody></Table></Panel>
         </div>
         <div className="space-y-4">
