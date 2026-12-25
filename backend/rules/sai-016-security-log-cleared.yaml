@@ -1,0 +1,25 @@
+rule_id: SAI-016
+name: Windows Security log cleared
+description: >
+  The Windows Security event log was cleared (event 1102). There is rarely an operational
+  reason to do this, and it removes evidence.
+type: match
+severity: high
+confidence: 85
+event_source: [windows_security]
+selection:
+  all:
+    - {field: event_action, op: eq, value: log_cleared}
+grouping_fields: [hostname]
+mitre:
+  - {tactic: defense-impairment, technique: T1685.005}
+investigation_guidance:
+  - Identify the account that cleared the log and how it logged on.
+  - Use the copies already forwarded here to reconstruct what happened before the clearing.
+  - Check the same host for new accounts, services and scheduled tasks.
+false_positives:
+  - Preparing a machine image or decommissioning a host.
+  - A test on a laboratory machine.
+spl: |
+  index=windows EventCode=1102
+  | table _time, host, user

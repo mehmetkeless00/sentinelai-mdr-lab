@@ -1,0 +1,29 @@
+rule_id: SAI-014
+name: Office or browser process starting a script interpreter
+description: >
+  A document or browser process started a command interpreter. Users do not do this by hand,
+  while malicious documents do.
+type: match
+severity: high
+confidence: 80
+event_source: [windows_security, sysmon, edr]
+selection:
+  all:
+    - {field: event_action, op: eq, value: process_start}
+    - {field: parent_process, op: in, value: [winword.exe, excel.exe, powerpnt.exe, outlook.exe, acrord32.exe, chrome.exe, msedge.exe]}
+    - {field: process_name, op: in, value: [powershell.exe, pwsh.exe, cmd.exe, wscript.exe, cscript.exe, mshta.exe, rundll32.exe]}
+grouping_fields: [hostname, username]
+mitre:
+  - {tactic: execution, technique: T1204.002}
+  - {tactic: execution, technique: T1059.001}
+investigation_guidance:
+  - Identify the document or page that was open and where it came from.
+  - Follow the process tree downwards. What did the interpreter start next?
+  - Find other recipients or downloads of the same file.
+false_positives:
+  - Office add-ins and macros written by the finance or engineering team.
+  - Browser helpers for smart cards or meetings.
+spl: |
+  index=sysmon EventCode=1 (Image="*\\powershell.exe" OR Image="*\\cmd.exe" OR Image="*\\wscript.exe")
+    (ParentImage="*\\winword.exe" OR ParentImage="*\\excel.exe" OR ParentImage="*\\outlook.exe")
+  | table _time, host, User, ParentImage, Image, CommandLine

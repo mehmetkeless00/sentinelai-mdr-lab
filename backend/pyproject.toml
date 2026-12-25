@@ -1,0 +1,49 @@
+[project]
+name = "sentinelai-backend"
+version = "0.1.0"
+description = "SentinelAI MDR Lab: detection, correlation and incident API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "uvicorn>=0.58,<0.59",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "alembic>=1.20,<2",
+    "psycopg[binary]>=3.3,<4",
+    "argon2-cffi>=25.1",
+    "python-multipart>=0.0.37",
+    "pyyaml>=6.0.5",
+    "structlog>=26.1",
+    "prometheus-client>=0.27",
+    "httpx>=0.29",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-cov", "pytest-xdist", "ruff>=0.17", "mypy>=2.5", "types-pyyaml", "pip-audit"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"migrations/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

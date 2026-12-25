@@ -1,0 +1,44 @@
+rule_id: SAI-011
+name: One account logging on to many hosts
+description: >
+  An account opens network or remote desktop sessions on several hosts in a short time from
+  one internal address. May indicate lateral movement with stolen credentials.
+type: value_count
+severity: high
+confidence: 60
+event_source: [windows_security]
+selection:
+  all:
+    - {field: event_action, op: eq, value: logon}
+    - {field: event_outcome, op: eq, value: success}
+    - {field: logon_type, op: in, value: [3, 10]}
+    - {field: src_external, op: eq, value: false}
+    - {field: machine_account, op: neq, value: true}
+threshold: 5
+value_field: hostname
+time_window_seconds: 900
+grouping_fields: [username, source_ip]
+exclusions:
+  - {field: username, op: in, value: [svc-vulnscan, svc-backup]}
+modifiers:
+  - when: {field: logon_type, op: eq, value: 10}
+    confidence: 10
+    reason: Remote desktop sessions are included
+  - when: {field: off_hours, op: eq, value: true}
+    confidence: 10
+    reason: Activity outside business hours
+mitre:
+  - {tactic: lateral-movement, technique: T1021.001}
+  - {tactic: lateral-movement, technique: T1021.002}
+investigation_guidance:
+  - Decide whether this account normally administers these hosts.
+  - Look for new services, scheduled tasks or processes on each destination.
+  - Trace back to the first host. How was the account obtained there?
+false_positives:
+  - Administrators, vulnerability scanners and deployment tools.
+  - Mapped drives reconnecting to several file servers.
+spl: |
+  index=windows EventCode=4624 Logon_Type IN (3, 10) user!="*$"
+  | bin _time span=15m
+  | stats dc(host) as hosts, values(host) as targets by _time, user, src_ip
+  | where hosts >= 5

@@ -1,0 +1,34 @@
+rule_id: SAI-008
+name: Repeated outbound connections from an unusual process or port
+description: >
+  A host connects repeatedly to one external address, either from a process that rarely needs
+  the internet or to an uncommon port. May indicate command-and-control beaconing.
+type: event_count
+severity: high
+confidence: 60
+event_source: [sysmon, firewall, edr]
+selection:
+  all:
+    - {field: event_action, op: eq, value: network_connection}
+    - {field: event_outcome, op: eq, value: success}
+    - {field: dst_external, op: eq, value: true}
+  any:
+    - {field: process_name, op: in, value: [powershell.exe, pwsh.exe, rundll32.exe, regsvr32.exe, mshta.exe, wscript.exe, cscript.exe]}
+    - {field: destination_port, op: in, value: [1337, 4444, 5555, 6666, 6667, 8081, 9001]}
+threshold: 10
+time_window_seconds: 1800
+grouping_fields: [hostname, destination_ip]
+mitre:
+  - {tactic: command-and-control, technique: T1071.001}
+investigation_guidance:
+  - Look at the interval between connections. Regular spacing suggests automation.
+  - Check the destination against threat intelligence and find other hosts contacting it.
+  - Identify the process, its parent and the user session that started it.
+false_positives:
+  - Administrator scripts calling a cloud API.
+  - Monitoring agents on a non-standard port.
+spl: |
+  index=sysmon EventCode=3 (Image="*\\powershell.exe" OR DestinationPort IN (4444, 8081, 9001))
+  | bin _time span=30m
+  | stats count by _time, host, DestinationIp, Image
+  | where count >= 10

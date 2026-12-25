@@ -1,0 +1,39 @@
+rule_id: SAI-012
+name: Account created or added to a privileged group
+description: >
+  A new account was created, or an account was added to an administrative group. Attackers do
+  this to keep access after the original password is reset.
+type: match
+severity: high
+confidence: 55
+event_source: [windows_security, linux_auth, identity]
+selection:
+  all:
+    - {field: event_action, op: in, value: [user_created, group_member_added]}
+  any:
+    - {field: event_action, op: eq, value: user_created}
+    - {field: privileged_group, op: eq, value: true}
+grouping_fields: [username]
+exclusions:
+  - {field: username, op: eq, value: svc-hr-sync}
+modifiers:
+  - when: {field: privileged_group, op: eq, value: true}
+    confidence: 20
+    reason: The group grants administrative rights
+  - when: {field: off_hours, op: eq, value: true}
+    confidence: 10
+    reason: Activity outside business hours
+mitre:
+  - {tactic: persistence, technique: T1098}
+  - {tactic: persistence, technique: T1136.001}
+investigation_guidance:
+  - Find the change request. Who asked for this and who approved it?
+  - Check how the acting account logged on before making the change.
+  - If unauthorised, list everything the new or changed account has done.
+false_positives:
+  - Help desk onboarding and role changes.
+  - Identity synchronisation jobs.
+spl: |
+  index=windows (EventCode=4720 OR ((EventCode=4728 OR EventCode=4732 OR EventCode=4756)
+    Group_Name IN ("Domain Admins", "Enterprise Admins", "Administrators")))
+  | table _time, host, src_user, user, Group_Name

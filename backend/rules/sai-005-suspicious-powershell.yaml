@@ -1,0 +1,42 @@
+rule_id: SAI-005
+name: Suspicious PowerShell command line
+description: >
+  PowerShell started with an encoded command, a hidden window or download code. Each has
+  legitimate uses, but they are rare in interactive work.
+type: match
+severity: high
+confidence: 65
+event_source: [windows_security, sysmon, edr]
+selection:
+  all:
+    - {field: event_action, op: eq, value: process_start}
+    - {field: process_name, op: in, value: [powershell.exe, pwsh.exe]}
+  any:
+    - {field: cmd_encoded, op: eq, value: true}
+    - {field: cmd_hidden, op: eq, value: true}
+    - {field: cmd_download, op: eq, value: true}
+grouping_fields: [hostname, username]
+modifiers:
+  - when: {field: cmd_encoded, op: eq, value: true}
+    confidence: 10
+    reason: The command is Base64 encoded
+  - when: {field: cmd_download, op: eq, value: true}
+    confidence: 10
+    reason: The command downloads content
+exclusions:
+  - {field: parent_process, op: eq, value: ccmexec.exe}
+mitre:
+  - {tactic: execution, technique: T1059.001}
+  - {tactic: stealth, technique: T1027.010}
+investigation_guidance:
+  - Read the parent process. An Office application or browser starting PowerShell is abnormal.
+  - Decode the Base64 text offline (UTF-16LE) and read it. Never run it.
+  - Look for network connections and new files from the same host in the next minutes.
+  - Search for the same command line or hash on other hosts.
+false_positives:
+  - Software deployment and management agents.
+  - Administrator scripts that hide their window.
+spl: |
+  index=sysmon EventCode=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+    (CommandLine="* -enc*" OR CommandLine="*hidden*" OR CommandLine="*DownloadString*")
+  | table _time, host, User, ParentImage, CommandLine

@@ -1,0 +1,42 @@
+rule_id: SAI-004
+name: Logon from a country not seen before for this user
+description: >
+  A successful external logon from a country that is new for this account during the lookback
+  period. Countries come from a fictional mapping of documentation address ranges.
+type: first_seen
+severity: medium
+confidence: 50
+event_source: [identity, linux_auth, windows_security]
+selection:
+  all:
+    - {field: event_action, op: eq, value: logon}
+    - {field: event_outcome, op: eq, value: success}
+    - {field: src_external, op: eq, value: true}
+value_field: src_country
+lookback_days: 30
+min_history: 5
+grouping_fields: [username]
+modifiers:
+  - when: {field: off_hours, op: eq, value: true}
+    confidence: 15
+    reason: Activity outside business hours
+  - when: {field: mfa, op: eq, value: not_used}
+    confidence: 10
+    reason: Multi-factor authentication was not used
+  - when: {field: mfa, op: eq, value: passed}
+    confidence: -15
+    reason: Multi-factor authentication succeeded
+mitre:
+  - {tactic: initial-access, technique: T1078}
+investigation_guidance:
+  - Compare with the previous logon. Is the travel time between the two locations possible?
+  - Check the MFA result and whether a new device or application was used.
+  - Ask the user or their manager about travel.
+false_positives:
+  - Business travel or holiday.
+  - A VPN or mobile carrier exit located in another country.
+spl: |
+  index=identity action=logon result=success
+  | iplocation src_ip
+  | stats earliest(_time) as first_seen by user, Country
+  | where first_seen >= relative_time(now(), "-1h")

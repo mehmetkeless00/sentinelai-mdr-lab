@@ -1,0 +1,38 @@
+rule_id: SAI-009
+name: Many long, random-looking DNS names under one domain
+description: >
+  One host queries many long, high-entropy subdomains of a single domain. DNS tunnelling
+  encodes data in the subdomain labels.
+type: value_count
+severity: high
+confidence: 65
+event_source: [dns, sysmon]
+selection:
+  all:
+    - {field: event_action, op: eq, value: dns_query}
+    - {field: dns_label_length, op: gte, value: 25}
+    - {field: dns_entropy, op: gte, value: 3.3}
+threshold: 15
+value_field: domain
+time_window_seconds: 600
+grouping_fields: [hostname, registered_domain]
+exclusions:
+  - {field: registered_domain, op: in, value: [cdn.example, telemetry.example]}
+mitre:
+  - {tactic: command-and-control, technique: T1071.004}
+investigation_guidance:
+  - Check the age and reputation of the registered domain.
+  - Look at the record types. Many TXT or NULL queries support the tunnelling hypothesis.
+  - Estimate the volume. Number of queries times label length gives an upper bound on data sent.
+  - Find the process that issued the queries (Sysmon event 22).
+false_positives:
+  - Content delivery networks and antivirus lookups that encode hashes in names.
+  - Cloud services with generated host names.
+spl: |
+  index=dns
+  | eval label=mvindex(split(query, "."), 0), len=len(label)
+  | where len >= 25
+  | rex field=query "(?<base>[^.]+\.[^.]+)$"
+  | bin _time span=10m
+  | stats dc(query) as names by _time, host, base
+  | where names >= 15

@@ -1,0 +1,35 @@
+rule_id: SAI-001
+name: Brute force against a single account
+description: >
+  Many failed logons for one account from one source address in a short time. Typical of
+  password guessing against an exposed service.
+type: event_count
+severity: medium
+confidence: 70
+event_source: [linux_auth, windows_security, identity]
+selection:
+  all:
+    - {field: event_action, op: eq, value: logon}
+    - {field: event_outcome, op: eq, value: failure}
+threshold: 10
+time_window_seconds: 300
+grouping_fields: [username, source_ip]
+modifiers:
+  - when: {field: src_external, op: eq, value: true}
+    confidence: 10
+    reason: The source address is outside the internal network
+mitre:
+  - {tactic: credential-access, technique: T1110.001}
+investigation_guidance:
+  - Check whether a successful logon followed from the same source (event 4624 or "Accepted").
+  - Decide whether the source is internal or external and whether other accounts were targeted.
+  - Check whether the account was locked out (event 4740).
+  - Look at the timing. Perfectly regular attempts suggest a script or a misconfigured service.
+false_positives:
+  - A service or phone still using an old password after a password change.
+  - A user repeatedly mistyping a new password.
+spl: |
+  index=windows EventCode=4625
+  | bin _time span=5m
+  | stats count by _time, src_ip, user
+  | where count >= 10

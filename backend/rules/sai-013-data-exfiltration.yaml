@@ -1,0 +1,38 @@
+rule_id: SAI-013
+name: Large outbound transfer to one external address
+description: >
+  A host sends an unusually large volume to a single external address within an hour.
+type: value_sum
+severity: high
+confidence: 50
+event_source: [firewall, proxy]
+selection:
+  all:
+    - {field: event_action, op: in, value: [network_connection, url_visit]}
+    - {field: event_outcome, op: eq, value: success}
+    - {field: dst_external, op: eq, value: true}
+    - {field: bytes_out, op: gt, value: 0}
+threshold: 524288000
+value_field: bytes_out
+time_window_seconds: 3600
+grouping_fields: [hostname, destination_ip]
+exclusions:
+  - {field: destination_ip, op: cidr, value: 192.0.2.64/27}
+modifiers:
+  - when: {field: off_hours, op: eq, value: true}
+    confidence: 15
+    reason: Activity outside business hours
+mitre:
+  - {tactic: exfiltration, technique: T1048}
+investigation_guidance:
+  - Identify the destination. Is it an approved cloud or partner service?
+  - Look for archive creation or bulk file reads on the host before the transfer.
+  - Determine who was logged on and which data that account can reach.
+false_positives:
+  - Cloud backup and large approved uploads (the backup range is excluded).
+  - Video conferencing or software publishing.
+spl: |
+  index=firewall action=allowed NOT cidrmatch("10.0.0.0/8", dest_ip)
+  | bin _time span=1h
+  | stats sum(bytes_out) as sent by _time, src_host, dest_ip
+  | where sent >= 524288000

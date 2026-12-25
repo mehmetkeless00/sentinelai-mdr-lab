@@ -1,0 +1,32 @@
+rule_id: SAI-007
+name: Unexpected scheduled task creation
+description: >
+  A scheduled task was created that runs from a user-writable folder or starts a script
+  interpreter. Scheduled tasks survive a reboot, which makes them a common persistence method.
+type: match
+severity: medium
+confidence: 65
+event_source: [windows_security]
+selection:
+  all:
+    - {field: event_action, op: eq, value: scheduled_task_created}
+  any:
+    - {field: cmd_user_writable_path, op: eq, value: true}
+    - {field: cmd_encoded, op: eq, value: true}
+    - {field: command_line, op: contains_any, value: [powershell, wscript, cscript, mshta, rundll32]}
+grouping_fields: [hostname, username]
+exclusions:
+  - {field: task_name, op: startswith, value: '\Microsoft\Windows\'}
+mitre:
+  - {tactic: persistence, technique: T1053.005}
+investigation_guidance:
+  - Read the task content. What does it run, as whom and how often?
+  - Check the file it points to (hash, creation time) without opening it.
+  - Check which process and session created the task.
+false_positives:
+  - Software updaters that install tasks under AppData.
+  - Administrator maintenance scripts.
+spl: |
+  index=windows EventCode=4698 NOT TaskName="\\Microsoft\\Windows\\*"
+    (TaskContent="*\\AppData\\*" OR TaskContent="*\\Temp\\*" OR TaskContent="*powershell*")
+  | table _time, host, user, TaskName, TaskContent

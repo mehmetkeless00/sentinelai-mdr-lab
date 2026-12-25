@@ -1,0 +1,43 @@
+rule_id: SAI-017
+name: User visited a link from an e-mail that failed authentication
+description: >
+  An e-mail that failed DMARC was delivered with a link, and the recipient later visited the
+  same domain through the proxy.
+type: sequence
+severity: high
+confidence: 70
+event_source: [email, proxy]
+steps:
+  - name: suspicious e-mail delivered
+    min_count: 1
+    selection:
+      all:
+        - {field: event_action, op: eq, value: email_delivered}
+        - {field: dmarc, op: eq, value: fail}
+        - {field: domain, op: exists, value: true}
+  - name: link visited
+    selection:
+      all:
+        - {field: event_action, op: eq, value: url_visit}
+time_window_seconds: 86400
+grouping_fields: [username, domain]
+modifiers:
+  - when: {field: http_method, op: eq, value: POST}
+    confidence: 15
+    reason: Data was submitted to the site, possibly credentials
+mitre:
+  - {tactic: initial-access, technique: T1566.002}
+  - {tactic: execution, technique: T1204.001}
+investigation_guidance:
+  - Check whether the user only opened the page or also submitted a form (POST) or downloaded a file.
+  - Find everyone else who received the same message or visited the same domain.
+  - If credentials may have been entered, propose a password reset and session revocation.
+  - Do not open the link. Use a reputation service or a sandbox.
+false_positives:
+  - Newsletters from senders with broken DMARC configuration.
+  - An authorised phishing awareness exercise.
+spl: |
+  index=email dmarc=fail
+  | rename recipient as user, link_domain as domain
+  | join type=inner user, domain [ search index=proxy | table _time, user, domain, url, method ]
+  | table _time, user, sender, subject, url, method

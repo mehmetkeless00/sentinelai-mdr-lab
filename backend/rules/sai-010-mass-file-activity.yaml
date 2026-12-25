@@ -1,0 +1,32 @@
+rule_id: SAI-010
+name: Mass file modification by one process
+description: >
+  One process changes a very large number of files on a host within two minutes. Ransomware
+  behaves this way while encrypting.
+type: event_count
+severity: critical
+confidence: 60
+event_source: [edr, sysmon]
+selection:
+  all:
+    - {field: event_action, op: in, value: [file_modified, file_renamed, file_deleted]}
+threshold: 100
+time_window_seconds: 120
+grouping_fields: [hostname, process_name]
+exclusions:
+  - {field: process_name, op: in, value: [backupagent.exe, msmpeng.exe]}
+mitre:
+  - {tactic: impact, technique: T1486}
+investigation_guidance:
+  - Treat as urgent. Evaluate isolating the host first, then investigate.
+  - Do not power the host off. Memory may hold evidence and keys.
+  - Check for new file extensions, ransom notes and deleted shadow copies.
+  - Check file servers reachable from the host for the same activity.
+false_positives:
+  - Backup, synchronisation or archive software.
+  - A developer build or a bulk photo import.
+spl: |
+  index=edr event_type IN (file_modified, file_renamed, file_deleted)
+  | bin _time span=2m
+  | stats count by _time, host, process
+  | where count >= 100

@@ -1,0 +1,39 @@
+rule_id: SAI-015
+name: Web scanning or injection patterns
+description: >
+  One client sends many requests for missing or forbidden pages, or requests containing
+  injection patterns. Typical of directory scanning and automated vulnerability probing.
+type: event_count
+severity: medium
+confidence: 65
+event_source: [web_access]
+selection:
+  all:
+    - {field: event_action, op: eq, value: http_request}
+  any:
+    - {field: http_status, op: in, value: [401, 403, 404]}
+    - {field: web_attack_pattern, op: exists, value: true}
+threshold: 40
+time_window_seconds: 300
+grouping_fields: [source_ip, hostname]
+exclusions:
+  - {field: source_ip, op: eq, value: 10.20.0.50}
+modifiers:
+  - when: {field: web_attack_pattern, op: exists, value: true}
+    confidence: 15
+    reason: At least one request contains an injection pattern
+mitre:
+  - {tactic: reconnaissance, technique: T1595.003}
+  - {tactic: initial-access, technique: T1190}
+investigation_guidance:
+  - Look for any 200 or 500 response among the suspicious requests. That may be a hit.
+  - Check whether the same source reached login or upload pages.
+  - Check application logs on the server for errors at the same time.
+false_positives:
+  - Authorised vulnerability scanners (the internal scanner is excluded).
+  - A broken link on a popular page, or an aggressive search crawler.
+spl: |
+  index=web (status IN (401, 403, 404) OR uri="*../*" OR uri="*UNION*SELECT*")
+  | bin _time span=5m
+  | stats count, values(status) as codes by _time, clientip, host
+  | where count >= 40

@@ -1,0 +1,36 @@
+rule_id: SAI-006
+name: Privileged logon on a host that is new for this account
+description: >
+  An account received administrative privileges (event 4672) on a host where it did not do so
+  during the lookback period.
+type: first_seen
+severity: medium
+confidence: 50
+event_source: [windows_security]
+selection:
+  all:
+    - {field: event_action, op: eq, value: privileged_logon}
+    - {field: machine_account, op: neq, value: true}
+value_field: hostname
+lookback_days: 30
+min_history: 5
+grouping_fields: [username]
+exclusions:
+  - {field: username, op: in, value: [system, local service, network service]}
+modifiers:
+  - when: {field: off_hours, op: eq, value: true}
+    confidence: 15
+    reason: Activity outside business hours
+mitre:
+  - {tactic: privilege-escalation, technique: T1078.002}
+investigation_guidance:
+  - Check for an approved change or ticket covering this administrator and host.
+  - Find the logon behind the privilege assignment and its source address.
+  - Review what ran under the account on that host afterwards.
+false_positives:
+  - An administrator covering for a colleague or handling a new server.
+  - Planned maintenance.
+spl: |
+  index=windows EventCode=4672 user!="*$"
+  | stats earliest(_time) as first_seen by user, host
+  | where first_seen >= relative_time(now(), "-1h")

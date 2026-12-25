@@ -1,0 +1,44 @@
+rule_id: SAI-003
+name: Successful logon after repeated failures
+description: >
+  Repeated failed logons are followed by a success for the same account and source. The
+  password may have been guessed.
+type: sequence
+severity: high
+confidence: 75
+event_source: [linux_auth, windows_security, identity]
+steps:
+  - name: repeated failures
+    min_count: 6
+    selection:
+      all:
+        - {field: event_action, op: eq, value: logon}
+        - {field: event_outcome, op: eq, value: failure}
+  - name: successful logon
+    selection:
+      all:
+        - {field: event_action, op: eq, value: logon}
+        - {field: event_outcome, op: eq, value: success}
+time_window_seconds: 900
+grouping_fields: [username, source_ip]
+modifiers:
+  - when: {field: src_external, op: eq, value: true}
+    confidence: 10
+    reason: The source address is outside the internal network
+  - when: {field: off_hours, op: eq, value: true}
+    confidence: 5
+    reason: Activity outside business hours
+mitre:
+  - {tactic: credential-access, technique: T1110}
+  - {tactic: initial-access, technique: T1078}
+investigation_guidance:
+  - Review everything the account did after the successful logon (processes, privileges, new hosts).
+  - Confirm the logon with the user through a second channel, not by e-mail.
+  - If it cannot be confirmed, escalate and propose a password reset and session revocation.
+false_positives:
+  - A user who forgot the password and then remembered it.
+  - A saved credential corrected after several automatic retries.
+spl: |
+  index=windows (EventCode=4625 OR EventCode=4624)
+  | stats count(eval(EventCode=4625)) as failed, count(eval(EventCode=4624)) as success by src_ip, user
+  | where failed >= 6 AND success > 0
