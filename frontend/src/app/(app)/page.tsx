@@ -66,7 +66,7 @@ export default function OverviewPage() {
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <Panel title="Rules that fire most"><BarList empty="No alerts in this period." items={o.top_rules.map((r) => ({ key: r.rule_id, value: r.count, title: r.name, label: <Link href={`/rules/${r.rule_id}`} className="hover:underline">{r.name}</Link> }))} /></Panel>
-              <Panel title="Hosts with alerts"><BarList empty="No host in these alerts." items={o.top_assets.map((a) => ({ key: a.hostname, value: a.count, label: <Link href={`/timeline?kind=hostname&value=${encodeURIComponent(a.hostname)}`} className="hover:underline">{a.hostname}{a.criticality && <span className="text-ink-2">, {a.criticality} criticality</span>}</Link> }))} /></Panel>
+              <Panel title="Hosts with alerts"><BarList empty="No host in these alerts." items={o.top_assets.map((a) => ({ key: a.hostname, value: a.count, label: <Link href={`/timeline?kind=hostname&value=${encodeURIComponent(a.hostname)}`} className="hover:underline">{a.hostname}{a.criticality && <span className="text-ink-2">, criticality {a.criticality}</span>}</Link> }))} /></Panel>
               <Panel title="Users with alerts"><BarList empty="No user in these alerts." items={o.top_users.map((u) => ({ key: u.username, value: u.count, label: <Link href={`/timeline?kind=username&value=${encodeURIComponent(u.username)}`} className="hover:underline">{u.username}</Link> }))} /></Panel>
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

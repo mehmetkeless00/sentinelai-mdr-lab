@@ -1,0 +1,94 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.9"
+  PNPM_VERSION: 12.26.0
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres: &postgres
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: sentinel, POSTGRES_HOST_AUTH_METHOD: trust}
+        ports: ["5544:5432"]
+        options: --health-cmd "pg_isready -U sentinel" --health-interval 5s --health-retries 10
+    defaults:
+      run: {working-directory: backend}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "${{ env.UV_VERSION }}", python-version: "3.12"}
+      - run: uv sync --frozen
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/mypy app
+      - name: Rules are valid and use current ATT&CK techniques
+        run: .venv/bin/python -m app.cli check-rules
+      - run: .venv/bin/pytest -n 4
+      - name: Migrations match the models
+        run: |
+          createdb -h 127.0.0.1 -p 5544 -U sentinel sentinel_check
+          export SENTINEL_ENV=test SENTINEL_DATABASE_URL=postgresql+psycopg://sentinel@127.0.0.1:5544/sentinel_check
+          .venv/bin/alembic upgrade head
+          .venv/bin/alembic check
+          .venv/bin/alembic downgrade base
+
+  evaluation:
+    runs-on: ubuntu-latest
+    services:
+      postgres: *postgres
+    defaults:
+      run: {working-directory: backend}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "${{ env.UV_VERSION }}", python-version: "3.12"}
+      - run: uv sync --frozen
+      - run: createdb -h 127.0.0.1 -p 5544 -U sentinel sentinel_eval
+      - name: Detection quality did not get worse
+        run: .venv/bin/python -m app.simulation.evaluation --check --workers 4
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: frontend}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: {version: "${{ env.PNPM_VERSION }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres: *postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: "${{ env.UV_VERSION }}", python-version: "3.12"}
+      - uses: pnpm/action-setup@v4
+        with: {version: "${{ env.PNPM_VERSION }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml}
+      - run: cd backend && uv sync --frozen
+      - run: cd frontend && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - run: createdb -h 127.0.0.1 -p 5544 -U sentinel sentinel_e2e
+      - run: scripts/e2e.sh
+        env:
+          SENTINEL_E2E_DATABASE_URL: postgresql+psycopg://sentinel@127.0.0.1:5544/sentinel_e2e

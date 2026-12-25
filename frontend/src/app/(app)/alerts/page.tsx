@@ -22,7 +22,7 @@ export default function AlertsPage() {
   const client = useQueryClient();
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const page = Math.max(1, Number(url.get("page")) || 1);
-  const sort = url.get("sort") || "created_at";
+  const sort = url.get("sort") || "last_event_at";
   const order = url.get("order") || "desc";
   const status = url.get("status");
   const filters = {
@@ -83,7 +83,7 @@ export default function AlertsPage() {
                       {can && <Td><input type="checkbox" className="size-4 accent-accent" aria-label={`Select alert ${a.id}`} checked={picked.has(a.id)} onChange={() => toggle(a.id)} /></Td>}
                       <Td><SeverityBadge value={a.severity} /></Td>
                       <Td className="min-w-64"><Link href={`/alerts/${a.id}`} className="font-medium [overflow-wrap:anywhere] hover:text-accent-ink hover:underline">{a.title}</Link><span className="block text-[13px] text-ink-2">{a.rule_id}, {a.assigned_to ?? "unassigned"}</span></Td>
-                      <Td>{a.username ?? "-"}</Td><Td>{a.hostname ?? "-"}</Td><Td className="mono">{a.source_ip ?? "-"}</Td>
+                      <Td className="whitespace-nowrap">{a.username ?? "-"}</Td><Td className="whitespace-nowrap">{a.hostname ?? "-"}</Td><Td className="mono">{a.source_ip ?? "-"}</Td>
                       <Td className="tnum">{a.event_count}</Td><Td><Confidence value={a.confidence} /></Td>
                       <Td><StatusTag status={a.status} disposition={a.disposition} /></Td><Td className="whitespace-nowrap tnum text-ink-2">{utc(a.last_event_at)}</Td>
                     </tr>

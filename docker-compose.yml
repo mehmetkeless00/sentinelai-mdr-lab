@@ -1,0 +1,89 @@
+# Local laboratory: `make up`, then open http://localhost:3000
+# Only the web port is published, and only on this machine.
+name: sentinelai
+
+x-api: &api
+  image: sentinelai-api:local
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment: &api-env
+    SENTINEL_ENV: ${SENTINEL_ENV:-demo}
+    SENTINEL_DATABASE_URL: postgresql+psycopg://sentinel:${POSTGRES_PASSWORD:?run make up, or set it in .env}@db:5432/sentinel
+    SENTINEL_DEMO_ADMIN_PASSWORD: ${SENTINEL_DEMO_ADMIN_PASSWORD:-}
+    SENTINEL_DEMO_ANALYST_PASSWORD: ${SENTINEL_DEMO_ANALYST_PASSWORD:-}
+    SENTINEL_DEMO_VIEWER_PASSWORD: ${SENTINEL_DEMO_VIEWER_PASSWORD:-}
+    SENTINEL_COOKIE_SECURE: ${SENTINEL_COOKIE_SECURE:-false}
+    SENTINEL_ALLOWED_ORIGINS: ${SENTINEL_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    SENTINEL_LLM_PROVIDER: ${SENTINEL_LLM_PROVIDER:-none}
+    SENTINEL_OLLAMA_URL: http://host.docker.internal:11434
+    SENTINEL_OLLAMA_MODEL: ${SENTINEL_OLLAMA_MODEL:-llama3.2:3b}
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp]
+  mem_limit: 384m
+  pids_limit: 200
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make up, or set it in .env}
+      POSTGRES_DB: sentinel
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=30, -c, work_mem=4MB]
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U sentinel -d sentinel]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    networks: [data]
+    restart: unless-stopped
+
+  migrate:
+    <<: *api
+    # Schema and reference data always; demo users and events only in the demo environment.
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && python -m app.cli bootstrap && if [ "$$SENTINEL_ENV" = demo ]; then python -m app.cli seed; fi
+    healthcheck: {disable: true}
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [data]
+
+  api:
+    <<: *api
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [data, app]
+    restart: unless-stopped
+
+  web:
+    image: sentinelai-web:local
+    build: {context: frontend}
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    pids_limit: 100
+    networks: [app]
+    restart: unless-stopped
+
+volumes:
+  db:
+
+networks:
+  data: {internal: true}
+  app:

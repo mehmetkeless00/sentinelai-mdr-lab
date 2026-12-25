@@ -152,7 +152,7 @@ function Detail({ alert }: { alert: AlertDetail }) {
               ["Confidence", <Confidence key="c" value={alert.confidence} />],
               ["User", alert.username && <Link className="text-accent-ink underline decoration-accent-ink/40 underline-offset-2 hover:decoration-accent-ink" href={`/timeline?kind=username&value=${encodeURIComponent(alert.username)}`}>{alert.username}</Link>],
               ["Host", alert.hostname && <Link className="text-accent-ink underline decoration-accent-ink/40 underline-offset-2 hover:decoration-accent-ink" href={`/timeline?kind=hostname&value=${encodeURIComponent(alert.hostname)}`}>{alert.hostname}</Link>],
-              ["Asset", alert.asset ? `${words(alert.asset.asset_type)}, ${alert.asset.criticality} criticality` : "Not in the inventory"],
+              ["Asset", alert.asset ? `${words(alert.asset.asset_type)}, criticality ${alert.asset.criticality}` : "Not in the inventory"],
               ["Source IP", alert.source_ip && <code>{alert.source_ip}</code>], ["Destination IP", alert.destination_ip && <code>{alert.destination_ip}</code>],
               ["First event", utc(alert.first_event_at)], ["Last event", utc(alert.last_event_at)], ["Alert created", utc(alert.created_at)],
               ["Times updated", alert.occurrences - 1],
