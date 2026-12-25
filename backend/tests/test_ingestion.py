@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy import func, select
 
+from app.config import REPO_ROOT
 from app.errors import InvalidInput
 from app.ingestion.event import parse_timestamp
 from app.ingestion.netinfo import is_internal
@@ -173,3 +174,30 @@ def test_whole_file_errors():
                       (b"[" * 200_000, "json"), (b"", "csv")]:
         with pytest.raises(InvalidInput):
             list(read_payload(data, fmt, "dns"))
+
+
+SAMPLES = {
+    "dns.ndjson": "dns", "email.ndjson": "email", "firewall.csv": "firewall",
+    "identity.ndjson": "identity", "linux_auth.log": "linux_auth", "proxy.ndjson": "proxy",
+    "sysmon.ndjson": "sysmon", "web_access.ndjson": "web_access",
+    "windows_security.ndjson": "windows_security", "mixed_intrusion.ndjson": "mixed",
+}
+SAMPLE_DIR = REPO_ROOT / "data" / "samples"
+
+
+@pytest.mark.parametrize("name", SAMPLES)
+def test_sample_files_are_accepted_in_full(db, name):
+    fmt = {".csv": "csv", ".log": "text"}.get(name[name.rfind("."):], "ndjson")
+    data = (SAMPLE_DIR / name).read_bytes()
+    batch, errors = ingest(db, SAMPLES[name], read_payload(data, fmt, SAMPLES[name]),
+                           input_format=fmt, submitted_by="test")
+    assert errors == []
+    assert batch.accepted == batch.received > 0
+
+
+def test_the_faulty_sample_shows_every_kind_of_rejection(db):
+    data = (SAMPLE_DIR / "dns_with_errors.ndjson").read_bytes()
+    batch, errors = ingest(db, "dns", read_payload(data, "ndjson", "dns"),
+                           input_format="ndjson", submitted_by="test")
+    assert (batch.accepted, batch.duplicates) == (1, 1)
+    assert [e["line"] for e in errors] == [2, 3, 4]

@@ -1,0 +1,5 @@
+{"timestamp": "2026-12-24T08:12:45.348362+00:00", "client_host": "ws-038", "query": "cdn.example", "client_ip": "10.10.21.7", "qtype": "A", "RecordID": 196351971732659}
+{not json
+{"query": "no-time.example"}
+["a", "list"]
+{"timestamp": "2026-12-24T08:12:45.348362+00:00", "client_host": "ws-038", "query": "cdn.example", "client_ip": "10.10.21.7", "qtype": "A", "RecordID": 196351971732659}
