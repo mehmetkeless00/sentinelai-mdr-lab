@@ -9,7 +9,8 @@ const config: NextConfig = {
   images: { unoptimized: true },
   // Uploads pass through src/proxy.ts. The API enforces its own 10 MB file limit; this leaves
   // room for the multipart envelope, so the API and not the proxy answers an oversized file.
-  experimental: { proxyClientMaxBodySize: "12mb" },
+  // agentUpgrade would write upgrade reminders to AGENTS.md on every `next dev`.
+  experimental: { proxyClientMaxBodySize: "12mb", agentUpgrade: false },
 };
 
 export default config;
