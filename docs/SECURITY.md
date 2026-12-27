@@ -44,7 +44,7 @@ below. It has **not** had an independent audit or a penetration test. Do not sen
 | Trivy, web image | One high finding in BusyBox (CVE-2026-124747), fixed by updating the packages; none left |
 | Trivy, API image | No finding with an available fix. 89 high or critical entries (33 different CVEs) in Debian system packages have no fix yet |
 
-CI is written but has not run on GitHub yet, because the repository was not pushed.
+The same scans run on GitHub for every push and once a week.
 
 ## Known limits
 

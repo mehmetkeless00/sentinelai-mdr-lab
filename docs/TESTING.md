@@ -68,7 +68,11 @@ One client at a time was measured. Many parallel users were not tested.
 
 ## Not tested
 
-- The CI workflows never ran on GitHub, because the repository was never pushed.
+- The first CI run on GitHub found a problem that macOS had hidden: evaluation workers are forked on
+  Linux and inherited the database address of the parent, so they shared one database and ended in a
+  deadlock. They are now spawned. Looking for the same pattern in the product showed that two
+  parallel uploads of the same records in a different order could deadlock too. Records are now
+  written in one fixed order, and a test covers it.
 - Semantic search with an embedding model.
 - Browsers other than Chrome, and screen readers.
 - Real logs from real products. All data is synthetic.
