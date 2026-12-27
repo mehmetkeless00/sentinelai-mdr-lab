@@ -104,7 +104,9 @@ def ingest(
     db.add(batch)
     db.flush()
     accepted = 0
-    values = [row | {"batch_id": batch.id} for row in rows.values()]
+    # One fixed order for everybody. Two uploads with the same records in a different order would
+    # otherwise wait for each other's unique keys and end in a deadlock.
+    values = [rows[digest] | {"batch_id": batch.id} for digest in sorted(rows)]
     for start in range(0, len(values), CHUNK):
         statement = (
             insert(SecurityEvent).on_conflict_do_nothing(index_elements=["dedup_hash"])

@@ -100,6 +100,22 @@ def test_parallel_workers_do_every_job_once_and_make_one_alert(db):
     assert [a.event_count for a in alerts(db)] == [48]
 
 
+def test_same_records_uploaded_at_once_in_opposite_order(db):
+    records = failures(600)
+
+    def upload(rows):
+        with session_scope() as s:
+            batch, _ = ingest(s, "mixed", records_from_list(rows), input_format="test",
+                              submitted_by="t")
+            return batch.accepted
+
+    for _ in range(5):
+        with session_scope() as s:
+            s.execute(text("TRUNCATE security_events CASCADE"))
+        with ThreadPoolExecutor(2) as pool:
+            assert sum(pool.map(upload, (records, records[::-1]))) == 600
+
+
 def test_resolved_alert_is_not_reopened_by_its_own_evidence(db):
     feed(failures(12))
     with session_scope() as s:
