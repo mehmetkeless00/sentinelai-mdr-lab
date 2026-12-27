@@ -215,8 +215,9 @@ def decide_action(db: Session, incident_id: int, action_id: int, state: str,
 def timeline(db: Session, incident: Incident) -> list[TimelineItem]:
     items: list[TimelineItem] = []
     for alert in linked_alerts(db, incident.id):
+        noun = "event" if alert.event_count == 1 else "events"
         items.append(TimelineItem(at=alert.first_event_at, kind="alert", title=alert.title,
-                                  detail=f"{alert.event_count} events, confidence "
+                                  detail=f"{alert.event_count} {noun}, confidence "
                                          f"{alert.confidence}",
                                   ref_id=alert.id, severity=alert.severity))
         events = evidence_events(db, alert.id, 500)
