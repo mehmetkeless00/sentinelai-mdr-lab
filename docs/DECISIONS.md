@@ -25,4 +25,4 @@ Each entry: decision, reason, rejected alternative.
 | 19 | Response actions are simulated | Educational lab; no connection to real systems | Integrations |
 | 20 | API address read at run time by the web proxy | One image for all environments | Rewrites fixed at build time |
 | 21 | Prometheus endpoint outside `/api` | Not reachable through the proxy by design | A list of blocked paths, which was bypassed in a test |
-| 22 | Kubernetes, Prometheus and Grafana stack, cloud models, Sigma import left out | Not needed to show the core; features were frozen before the interview | Half-finished extras |
+| 22 | Kubernetes, Prometheus and Grafana stack, cloud models, Sigma import left out | Not needed to show the core; features were frozen on a fixed date | Half-finished extras |

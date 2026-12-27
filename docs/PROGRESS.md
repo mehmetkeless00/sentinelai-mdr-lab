@@ -23,27 +23,25 @@ For a new session: read this file, then [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_
 | F7.3 | End-to-end tests | F5.2 | P0 | done | Critical flows pass |
 | F8.1 | Docker Compose | F5.2 | P0 | done | Clean start, memory measured |
 | F8.2 | CI workflow | F7.1 | P1 | written, not run | Never ran on GitHub, because nothing was pushed |
-| F9.1 | Documentation and interview guide | F7 | P1 | done | Claims match code and results |
+| F9.1 | Documentation | F7 | P1 | done | Claims match code and results |
 ## Not done, on purpose
 
-These were optional (P2) and wait until after the interview: pgvector, a Prometheus and Grafana
+These were optional (P2) and may come later: pgvector, a Prometheus and Grafana
 profile, external threat intelligence providers, cloud language models, Kubernetes manifests, Sigma
 import. Semantic search with a local embedding model exists in the code but was not evaluated.
 
 ## Known gaps
 
 - Search for a rare word over 100,000 events takes 347 ms (target 300 ms). See [TESTING.md](TESTING.md).
-- The repository has no licence file. The owner has to choose one before publishing.
 
 ## Next steps for the owner
 
-1. The exercises in [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md), including writing rule 18.
-2. Before the first push: read `docs/INTERVIEW_GUIDE.md` and decide whether it should be public.
-3. After the first push: check the CI and security workflows and fix what only fails there.
+1. Write rule 18 (account lockout, event 4740).
+2. After the first push: check the CI and security workflows and fix what only fails there.
 
 ## Continue in a new session
 
 - Start: `make dev`. Tests: `make test`, `make e2e`, `make eval`.
-- New features stop on 29 December 2026. Only fixes until the interview.
+- New features stop on 29 December 2026. Only fixes after that.
 - The Docker check uses a separate Colima profile named `sentinel`
   (`colima start --profile sentinel --activate=false`), so that other projects are not affected.

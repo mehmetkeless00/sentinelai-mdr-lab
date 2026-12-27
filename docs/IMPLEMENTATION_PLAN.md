@@ -35,8 +35,8 @@ It is an educational portfolio project, not a production security product.
 - **P0:** sign-in and roles, ingestion, 17 rules, alert and incident workflow, correlation,
   nine scenarios, dashboard, ATT&CK matrix, deterministic analysis, tests, Docker.
 - **P1:** remaining sources, indicators, retrieval, Ollama, reports, rule tuning and backtesting,
-  evaluation, documentation, interview guide.
-- **P2 (after the interview):** pgvector, Prometheus and Grafana profile, external intelligence
+  evaluation, documentation.
+- **P2 (later):** pgvector, Prometheus and Grafana profile, external intelligence
   providers, hosted model providers, Kubernetes manifests, Sigma import.
 - **Out of scope:** real response actions, active scanning, visiting URLs, multi-tenancy.
 
@@ -52,7 +52,7 @@ It is an educational portfolio project, not a production security product.
 | F6 | Analysis, retrieval, indicators, reports, remaining pages | F5 | Works without a model; output with invented IDs is rejected |
 | F7 | Evaluation, end-to-end tests, security review, performance | F6 | Results are reproducible by command; failures are listed |
 | F8 | Docker, CI, polish, screenshots | F7 | Compose starts from a clean state; memory is measured |
-| F9 | Documentation and interview guide | F8 | Every claim is backed by code or a measurement |
+| F9 | Documentation | F8 | Every claim is backed by code or a measurement |
 
 ## Evaluation rules
 

@@ -95,12 +95,17 @@ the target of 300 ms. Details: [Testing](docs/TESTING.md).
 | AI | [AI architecture](docs/AI_ARCHITECTURE.md) |
 | Security | [Security](docs/SECURITY.md), [Threat model](docs/THREAT_MODEL.md) |
 | Operation | [Deployment](docs/DEPLOYMENT.md), [Testing](docs/TESTING.md) |
-| Project | [Decisions](docs/DECISIONS.md), [Plan](docs/IMPLEMENTATION_PLAN.md), [Progress](docs/PROGRESS.md), [Interview guide](docs/INTERVIEW_GUIDE.md) |
+| Project | [Decisions](docs/DECISIONS.md), [Plan](docs/IMPLEMENTATION_PLAN.md), [Progress](docs/PROGRESS.md) |
 
 ## Built with
 
 Python 3.12, FastAPI, SQLAlchemy, PostgreSQL 16, Next.js 16, TypeScript, Tailwind CSS, Docker.
 Most of the code was written with an AI coding assistant.
+
+## License
+
+The code is under the [MIT License](LICENSE). The ATT&CK data in `data/mitre/` is not: it stays under
+the terms of The MITRE Corporation.
 
 ## ATT&CK notice
 
