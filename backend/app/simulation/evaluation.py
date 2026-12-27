@@ -29,6 +29,9 @@ END = datetime(2026, 12, 22, 10, 0, tzinfo=UTC)
 DEVELOPMENT = range(1, 11)
 HELD_OUT = range(1001, 1021)
 CORRELATION_SEEDS = range(2001, 2031)
+# Linux would fork by default. A forked worker inherits the cached settings and engine of the parent
+# and would use the parent's database instead of its own copy.
+PROCESSES = get_context("spawn")
 MIXED = ("multi-stage-intrusion", "compromised-account", "suspicious-endpoint",
          "privileged-access", "suspicious-network", "brute-force", "phishing-link")
 
@@ -56,7 +59,7 @@ def _copies(count: int) -> Iterator["Queue[str]"]:
     main = make_url(os.environ["SENTINEL_DATABASE_URL"])
     names = [f"{main.database}_{i}" for i in range(count)]
     admin = create_engine(main.set(database="postgres"), isolation_level="AUTOCOMMIT")
-    queue: Queue[str] = get_context().Queue()
+    queue: Queue[str] = PROCESSES.Queue()
     with admin.connect() as db:
         for name in names:
             db.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
@@ -316,7 +319,8 @@ def main() -> None:
     started = time.perf_counter()
     jobs = [(c.name, s) for s in (*DEVELOPMENT, *HELD_OUT) for c in CASES]
     with _copies(args.workers) as names_queue, ProcessPoolExecutor(
-            args.workers, initializer=_worker, initargs=(names_queue,)) as pool:
+            args.workers, mp_context=PROCESSES, initializer=_worker,
+            initargs=(names_queue,)) as pool:
         results = list(pool.map(run_case, jobs, chunksize=8))
         mixed_runs = list(pool.map(run_mixed, CORRELATION_SEEDS, chunksize=2))
     mixed: Counter[str] = Counter()
