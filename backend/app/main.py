@@ -49,7 +49,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     docs = settings.env != "production"
     app = FastAPI(
-        title="SentinelAI MDR Lab API", version="0.1.0", lifespan=lifespan,
+        title="SentinelAI MDR Lab API", version="1.0.0", lifespan=lifespan,
         description="Educational detection and response laboratory. Synthetic data only; "
                     "response actions are simulated.",
         docs_url=f"{PREFIX}/docs" if docs else None, redoc_url=None,
