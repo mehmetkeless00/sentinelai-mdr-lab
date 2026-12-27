@@ -31,6 +31,15 @@ cp -R "$root/frontend/.next/static" "$root/frontend/.next/standalone/.next/"
 
 ( cd "$root/backend" && exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port $api --no-access-log ) > "$log/api.log" 2>&1 & pids+=($!)
 ( cd "$root/frontend" && HOSTNAME=127.0.0.1 PORT=$web API_URL="http://127.0.0.1:$api" exec node .next/standalone/server.js ) > "$log/web.log" 2>&1 & pids+=($!)
-for _ in $(seq 1 60); do curl -sf -o /dev/null "http://localhost:$web/api/v1/health" && break; sleep 0.5; done
+ready=0
+for _ in $(seq 1 60); do
+  # Another program may have taken a port during the build. Never test a foreign server.
+  for pid in "${pids[@]}"; do
+    kill -0 "$pid" 2>/dev/null || { echo "A test server stopped. Is port $api or $web in use?" >&2; tail -n 5 "$log/api.log" "$log/web.log" >&2; exit 1; }
+  done
+  if curl -sf -o /dev/null --max-time 2 "http://localhost:$web/api/v1/health"; then ready=1; break; fi
+  sleep 0.5
+done
+[ "$ready" = 1 ] || { echo "The test servers did not answer." >&2; exit 1; }
 cd "$root/frontend"
 BASE_URL="http://localhost:$web" pnpm exec playwright test "$@"
