@@ -27,13 +27,37 @@ log record → normalise → detect → alert → correlate → incident → ana
 - **Analysis without AI by default.** A local language model can be added. Its answers are checked,
   marked and never used for a decision.
 
-| Alert | Rule |
-|---|---|
-| ![Alert page: why the rule fired, evidence and triage checklist](docs/screenshots/alert.png) | ![Rule page: conditions, threshold, false positives and a similar Splunk search](docs/screenshots/rule.png) |
+## Demo in pictures
 
-| Overview | ATT&CK matrix |
-|---|---|
-| ![Overview: open alerts, severity, response times](docs/screenshots/overview.png) | ![ATT&CK matrix with the techniques that have a rule](docs/screenshots/mitre.png) |
+One synthetic case from start to finish: the account `o.novak` on the workstation `ws-033`.
+
+**1. Run a scenario.** It writes synthetic log records and sends them through the normal pipeline.
+
+![Simulation lab with the list of scenarios and the rules each one should trigger](docs/screenshots/simulation.png)
+
+**2. Read the alert.** 24 failed logons from an external address, then a success. The page shows what
+was measured, the limit of the rule and what to check next.
+
+![Alert page: why the rule fired, evidence and triage checklist](docs/screenshots/alert.png)
+
+**3. See the whole story.** Six alerts were joined into one incident. The timeline shows what followed
+the logon: PowerShell, a scheduled task, a group change and logons to six servers.
+
+![Incident timeline: failed logons, successful logon, PowerShell, scheduled task](docs/screenshots/incident-timeline.png)
+
+**4. Propose a response.** An analyst approves or rejects each step. Nothing is sent to a real device.
+
+![Response tab: credential reset, account and host isolation reviews waiting for approval](docs/screenshots/incident-response.png)
+
+**5. Decide and explain.** An alert can only be closed with a verdict and a written reason.
+
+![Verdict dialog: true positive, benign true positive or false positive, with a reason](docs/screenshots/verdict.png)
+
+### More pages
+
+| Overview | Rule | ATT&CK matrix |
+|---|---|---|
+| ![Overview: open alerts, severity, response times](docs/screenshots/overview.png) | ![Rule page: conditions, threshold, false positives and a similar Splunk search](docs/screenshots/rule.png) | ![ATT&CK matrix with the techniques that have a rule](docs/screenshots/mitre.png) |
 
 ## Start it
 
